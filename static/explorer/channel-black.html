@@ -204,7 +204,7 @@ figcaption{font-size:13px;color:var(--anatomy-muted)}
 const SITE = true, ONLY = "black";
 const IDX = [5];
 const SITES = [["black","Black","Mariana’24",11.35,142.2,"Straight down 8.7 km into the Mariana Trench: few echoes, but each message takes 5.8 seconds to arrive.","8.7 km down · 18 kHz"]];
-const FACTS = {"black":[["Where","Mariana Trench"],["When","October 2024"],["Band","18 kHz centre, 12.5 kHz wide"],["Depths","Tx 8718 m, Rx 6 m, water 8720 m"],["Receiver","8 hydrophones on two squares"]]};
+const FACTS = {"black":[["Where","Mariana Trench"],["When","October 2024"],["Band","18 kHz center, 12.5 kHz wide"],["Depths","Tx 8718 m, Rx 6 m, water 8720 m"],["Receiver","8 hydrophones on two squares"]]};
 const LIVE = {"black":{"top":[349.2352781423312,101.49310851645608],"bottom":[349.2352781423312,352.6631214292364]}};
 const SCALES = {"black":"Depth to scale; the trench walls are drawn for illustration"};
 const MAPC = { W: 1000, H: 377.78, LAT0: 78, LAT1: -58, C: 175 };
@@ -291,7 +291,7 @@ addEventListener('message', (e) => {
 function setTheme() {
   const f = parentTheme || document.documentElement.dataset.theme;
   document.body.dataset.theme = f === 'light' || f === 'dark' ? f : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  // An embedded page stays transparent only while its colour scheme matches the iframe's, so follow the theme.
+  // An embedded page stays transparent only while its color scheme matches the iframe's, so follow the theme.
   if (SITE) document.documentElement.style.colorScheme = document.body.dataset.theme;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);

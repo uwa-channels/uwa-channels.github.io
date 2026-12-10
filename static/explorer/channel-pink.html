@@ -203,8 +203,8 @@ figcaption{font-size:13px;color:var(--anatomy-muted)}
 <script>
 const SITE = true, ONLY = "pink";
 const IDX = [6];
-const SITES = [["pink","Pink","Kochi’22",32.9,133.6,"Fourteen kilometres off Japan over three kinds of bottom: flat, rising toward the receiver (up-slope) and falling away from it (down-slope).","14 km · 6 kHz"]];
-const FACTS = {"pink":[["Where","Off Kochi Prefecture, Japan"],["When","July 2022"],["Band","6 kHz centre, 4 kHz wide"],["Depths","Tx 176 m, Rx 146 m, water 200 m (flat)"],["Receiver","24 hydrophones in six groups"]]};
+const SITES = [["pink","Pink","Kochi’22",32.9,133.6,"Fourteen kilometers off Japan over three kinds of bottom: flat, rising toward the receiver (up-slope) and falling away from it (down-slope).","14 km · 6 kHz"]];
+const FACTS = {"pink":[["Where","Off Kochi Prefecture, Japan"],["When","July 2022"],["Band","6 kHz center, 4 kHz wide"],["Depths","Tx 176 m, Rx 146 m, water 200 m (flat)"],["Receiver","24 hydrophones in six groups"]]};
 const LIVE = {"pink":{"modes":["flat","up-slope","down-slope"]}};
 const SCALES = {"pink":"Depth stretched about 17x; the flat case is 200 m deep, the slopes are drawn for illustration"};
 const MAPC = { W: 1000, H: 377.78, LAT0: 78, LAT1: -58, C: 175 };
@@ -291,7 +291,7 @@ addEventListener('message', (e) => {
 function setTheme() {
   const f = parentTheme || document.documentElement.dataset.theme;
   document.body.dataset.theme = f === 'light' || f === 'dark' ? f : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  // An embedded page stays transparent only while its colour scheme matches the iframe's, so follow the theme.
+  // An embedded page stays transparent only while its color scheme matches the iframe's, so follow the theme.
   if (SITE) document.documentElement.style.colorScheme = document.body.dataset.theme;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);

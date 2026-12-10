@@ -26,6 +26,6 @@ description: >
   * Sampling rate in time: R/1000 for the channel response, 2R for the phase/delay
   * Recording duration: 52 seconds
 
-> [!PRIMARY] Acknowledgement
+> [!PRIMARY] Acknowledgment
 >
 > We thank SFI Smart Ocean for contributing the Green dataset. The original dataset is available on [IEEE DataPort](https://ieee-dataport.org/open-access/sfi-smart-ocean-dataset-underwater-acoustic-communications).

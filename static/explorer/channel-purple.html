@@ -291,7 +291,7 @@ addEventListener('message', (e) => {
 function setTheme() {
   const f = parentTheme || document.documentElement.dataset.theme;
   document.body.dataset.theme = f === 'light' || f === 'dark' ? f : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  // An embedded page stays transparent only while its colour scheme matches the iframe's, so follow the theme.
+  // An embedded page stays transparent only while its color scheme matches the iframe's, so follow the theme.
   if (SITE) document.documentElement.style.colorScheme = document.body.dataset.theme;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);

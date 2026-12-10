@@ -204,7 +204,7 @@ figcaption{font-size:13px;color:var(--anatomy-muted)}
 const SITE = true, ONLY = "green";
 const IDX = [4];
 const SITES = [["green","Green","Norway’24",60,5.3,"From the transmitter boat, looking up the fjord to the receiver: steep rock walls and a hard bottom keep every ping ringing, with echoes recorded out to 400 ms.","270 m · 6 kHz"]];
-const FACTS = {"green":[["Where","Norwegian fjord, 60°N 5.3°E"],["When","November 2024"],["Band","6 kHz centre, 4.5 kHz wide"],["Depths","Tx 20 m, Rx 43 m, water 60 m"],["Receiver","One hydrophone, 64 repeats"]]};
+const FACTS = {"green":[["Where","Norwegian fjord, 60°N 5.3°E"],["When","November 2024"],["Band","6 kHz center, 4.5 kHz wide"],["Depths","Tx 20 m, Rx 43 m, water 60 m"],["Receiver","One hydrophone, 64 repeats"]]};
 const LIVE = {};
 const SCALES = {"green":"Distances along the fjord to scale; depth stretched about 1.3x; fjord width and mountains drawn for illustration"};
 const MAPC = { W: 1000, H: 377.78, LAT0: 78, LAT1: -58, C: 175 };
@@ -291,7 +291,7 @@ addEventListener('message', (e) => {
 function setTheme() {
   const f = parentTheme || document.documentElement.dataset.theme;
   document.body.dataset.theme = f === 'light' || f === 'dark' ? f : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  // An embedded page stays transparent only while its colour scheme matches the iframe's, so follow the theme.
+  // An embedded page stays transparent only while its color scheme matches the iframe's, so follow the theme.
   if (SITE) document.documentElement.style.colorScheme = document.body.dataset.theme;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);

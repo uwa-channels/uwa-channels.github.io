@@ -26,6 +26,6 @@ description: >
   * Sampling rate in time: R/100 for the channel response, 2R for the phase/delay
   * Recording duration: 57 seconds
 
-> [!PRIMARY] Acknowledgement
+> [!PRIMARY] Acknowledgment
 >
 > We thank the Japan Agency for Marine-Earth Science and Technology (JAMSTEC) for providing these data.

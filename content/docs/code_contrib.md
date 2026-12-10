@@ -186,6 +186,6 @@ Both repositories follow [Semantic Versioning](https://semver.org/). Do not chan
 - **MATLAB**: bump `VERSION` and the `version` in `CITATION.cff` together, then push a tag `vX.Y.Z` that matches `VERSION`. The release workflow builds `uwa-channels.mltbx` on the latest MATLAB, checks that it installs there and on R2021a, attaches it to a GitHub release, and checks that the one-line install works against it.
 - **Python**: bump `version` in `pyproject.toml` and in `CITATION.cff` together on `main`. CI then creates the tag `vX.Y.Z`, publishes a GitHub release with signed distributions, and uploads the package to TestPyPI and PyPI.
 
-## Acknowledgements
+## Acknowledgments
 
 This guide draws on the [`UnderwaterAcoustics.jl` contributing guide](https://github.com/org-arl/UnderwaterAcoustics.jl/blob/master/CONTRIBUTING.md), as well as the contribution guidelines of NumPy and SciPy, and the MATLAB Style Guide.

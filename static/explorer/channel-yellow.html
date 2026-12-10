@@ -204,7 +204,7 @@ figcaption{font-size:13px;color:var(--anatomy-muted)}
 const SITE = true, ONLY = "yellow";
 const IDX = [2];
 const SITES = [["yellow","Yellow","KAM’11",22.1,-159.8,"Off Kauai, the same signals are caught at 3 and 7 km by short and long arrays, trading array size against range.","3 and 7 km · 13 kHz"]];
-const FACTS = {"yellow":[["Where","Off Kauai, 22.1°N 159.8°W"],["When","July 2011"],["Band","13 kHz centre, 6.25 kHz wide"],["Depths","Tx 50 m, water 100 m"],["Receivers","24 at 5 cm, 24 at 20 cm, two 16 at 3.75 m"]]};
+const FACTS = {"yellow":[["Where","Off Kauai, 22.1°N 159.8°W"],["When","July 2011"],["Band","13 kHz center, 6.25 kHz wide"],["Depths","Tx 50 m, water 100 m"],["Receivers","24 at 5 cm, 24 at 20 cm, two 16 at 3.75 m"]]};
 const LIVE = {};
 const SCALES = {"yellow":"Depth stretched about 18x"};
 const MAPC = { W: 1000, H: 377.78, LAT0: 78, LAT1: -58, C: 175 };
@@ -291,7 +291,7 @@ addEventListener('message', (e) => {
 function setTheme() {
   const f = parentTheme || document.documentElement.dataset.theme;
   document.body.dataset.theme = f === 'light' || f === 'dark' ? f : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  // An embedded page stays transparent only while its colour scheme matches the iframe's, so follow the theme.
+  // An embedded page stays transparent only while its color scheme matches the iframe's, so follow the theme.
   if (SITE) document.documentElement.style.colorScheme = document.body.dataset.theme;
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);

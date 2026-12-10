@@ -26,6 +26,6 @@ description: >
   * Sampling rate in time: R/10 for the channel response, 2R for the phase/delay
   * Recording duration: 13.6 minutes
 
-> [!PRIMARY] Acknowledgement
+> [!PRIMARY] Acknowledgment
 >
 > We thank the Acoustic Engineering Test (AET) team for providing these data, collected for the Acoustic Thermometry of Ocean Climate (ATOC) project. The experiment is described in Worcester et al., "A test of basin-scale acoustic tomography using a large aperture vertical array at 3250-km range in the eastern North Pacific Ocean," J. Acoust. Soc. Am. 105, 3185–3201 (1999).
