@@ -1,7 +1,7 @@
 // Live front-page cover, drawn with WebGL2 behind the cover text.
 //
 // Layer 1: the measured impulse response of channel blue_1 (element 1),
-// delay across and time down, scrolling in real time. The texture is made
+// with its delay drift, delay across and time down, scrolling in real time. The texture is made
 // by tools/cover/make_texture.py; the constants below must match it.
 // Layer 2: acoustic rays from a source in a deep-water sound channel (Munk
 // sound-speed profile), with pulses that travel along the rays at their
@@ -21,7 +21,7 @@
   // Texture (tools/cover/make_texture.py)
   const IR_ROWS_PER_S = 24.4140625; // 48.828125 Hz / 2
   const IR_ROWS = 1276;
-  const WINDOW_S = 20; // seconds of channel shown over the cover height
+  const WINDOW_S = 45; // seconds of channel shown over the cover height
 
   // Colormap of the static cover image (featured-background.png), 64 levels
   const LUT = '163655 1a3959 1d3d5e 1f4162 224466 24486a 284c6f 2b4f73 2d5476 305878 335d7b 36617e 396681 3c6a83 406f85 43748a 47788f 4a7e93 4e8297 51889c 558ca1 5892a5 5f95a6 6599a8 6b9ca8 71a0aa 77a3ab 7ea7ac 84aaad 8daba9 96aca4 a0aea0 a9af9b b2b096 bcb192 c6b28d c6af85 c6ad7e c6ab76 c6a86d c6a666 c6a45e c6a156 c49d53 c39951 c3944e c2904b c18c49 c08847 bf8444 be8042 bd7c40 bc793e bc753c bb723a ba6e39 b96b36 b86638 b76239 b65d3b b5593c b5553e b45040 b34b40';
