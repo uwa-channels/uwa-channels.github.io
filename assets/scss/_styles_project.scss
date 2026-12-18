@@ -82,3 +82,21 @@
     }
   }
 }
+
+// Live cover (static/js/cover-live.js). The canvas sits under Docsy's dark
+// overlay and the cover text, and fades in over the static image.
+.td-cover-block > .cover-live {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;   // the cover is a Bootstrap .row, whose children get
+  padding: 0;  // gutter padding and a top margin
+  opacity: 0;
+  transition: opacity 0.8s ease;
+
+  &.cover-live--on {
+    opacity: 1;
+  }
+}

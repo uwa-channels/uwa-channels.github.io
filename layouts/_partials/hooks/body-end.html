@@ -1,0 +1,5 @@
+{{/* Live cover on the front page: static/js/cover-live.js draws it over the
+     static cover image, which stays as the fallback. */ -}}
+{{ if .IsHome -}}
+<script src="{{ "js/cover-live.js" | relURL }}" data-texture="{{ "cover/blue_1.png" | relURL }}" defer></script>
+{{ end -}}
