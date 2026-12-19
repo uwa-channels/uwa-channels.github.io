@@ -5,7 +5,8 @@
 // by tools/cover/make_texture.py; the constants below must match it.
 // Layer 2: acoustic rays from a source in a deep-water sound channel (Munk
 // sound-speed profile), with pulses that travel along the rays at their
-// travel time. The source depth drifts, and the GPU interpolates between ray
+// travel time, so the rays that run faster pull ahead and the pulses form the
+// time front. The source depth drifts, and the GPU interpolates between ray
 // traces taken RETRACE_S apart, so the rays move smoothly.
 //
 // Without WebGL2 the static cover image stays. With reduced motion requested,
@@ -36,6 +37,12 @@
   const SPEEDUP = 3.5; // acoustic seconds per screen second
   const GAP = 22; // acoustic seconds between pulses
   const TAIL = 1.2; // pulse tail [acoustic s]
+  // The rays differ in speed by under 2%, which on screen is a single bar.
+  // The pulses therefore use each ray's travel time relative to C_REF,
+  // stretched by TIME_STRETCH: t = r / C_REF + TIME_STRETCH (tau - r / C_REF).
+  // The ray paths and the order of arrival stay as computed.
+  const C_REF = 1500; // [m/s], sound speed on the channel axis
+  const TIME_STRETCH = 8;
   const MARGIN = 0.06; // top and bottom margin, fraction of height
   const FRAME_MS = 1000 / 30;
 
@@ -71,7 +78,7 @@
       tau += DS / c;
       if (z < 0) { z = -z; zeta = -zeta; hit = true; }
       else if (z > DEPTH) { z = 2 * DEPTH - z; zeta = -zeta; hit = true; }
-      R.push(r); Z.push(z); T.push(tau);
+      R.push(r); Z.push(z); T.push(r / C_REF + TIME_STRETCH * (tau - r / C_REF));
     }
     const z2 = new Float32Array(NPTS), t2 = new Float32Array(NPTS);
     let j = 0;
