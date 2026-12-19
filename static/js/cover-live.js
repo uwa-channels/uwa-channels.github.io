@@ -109,16 +109,22 @@
     return { z: z2, tau: t2, hit };
   }
 
-  function geometry(t) {
-    const zs = 1300 + 800 * Math.sin((2 * Math.PI * t) / 97);
-    const half = ((15 + 6 * Math.sin((2 * Math.PI * t) / 61)) * Math.PI) / 180;
-    return [zs, half];
-  }
+  // Each ray keeps a fixed ray parameter xi = cos(theta0) / cMax, so its
+  // cycle distance does not change while the source moves. A changing
+  // launch angle would change the cycle distance of the rays that hit the
+  // surface and bottom, and their far parts would swing up and down.
+  const HALF = (15 * Math.PI) / 180; // launch half-angle at the source depth of the highest sound speed
+  const C_MAX = Math.max(cMunk(1300 - 800), cMunk(1300 + 800)); // [m/s], over the source depths
 
   function raySet(t, rmax) {
-    const [zs, half] = geometry(t);
+    const zs = 1300 + 800 * Math.sin((2 * Math.PI * t) / 97);
     const rays = [];
-    for (let k = 0; k < NRAYS; k++) rays.push(trace(zs, -half + (2 * half * k) / (NRAYS - 1), rmax));
+    for (let k = 0; k < NRAYS; k++) {
+      const th0 = -HALF + (2 * HALF * k) / (NRAYS - 1);
+      const xi = Math.cos(th0) / C_MAX;
+      const th = Math.acos(Math.min(1, xi * cMunk(zs))) * (th0 < 0 ? -1 : 1);
+      rays.push(trace(zs, th, rmax));
+    }
     return rays;
   }
 
