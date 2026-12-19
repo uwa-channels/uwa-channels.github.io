@@ -63,7 +63,7 @@ A structure with the following scalar fields:
 
 * If none of the three is present, no Doppler correction is applied.
 * `phi_hat` takes precedence over `theta_hat`: if `phi_hat` is present, it is used and `theta_hat` is ignored; if only `theta_hat` is present, it is used instead.
-* `f_resamp` (see [Optional fields](#optional-fields)) is applied independently of the two phase/delay fields, whether or not either of them is present.
+* `f_resamp` (see [Optional fields](#optional-fields)) applies whether or not either of them is present. `replay` and `unpack` combine it with `phi_hat` into one delay drift. With `theta_hat`, or with neither field, the ramp of `f_resamp` is the whole delay drift, and `theta_hat` changes only the phase.
 
 The estimation scripts normally save just one phase field: `phi_hat` when delay tracking is enabled, or `theta_hat` otherwise. The `phi_hat` field describes both phase rotation and delay drift, so it takes precedence when both fields are present.
 
@@ -76,13 +76,21 @@ The estimation scripts normally save just one phase field: `phi_hat` when delay 
 
   $$\hat\varphi(nT_s) = -2\pi f_c\, \Delta\tau(nT_s)$$
 
-  Unpacking first reinserts the phase, multiplying the drift-free response by $e^{j\hat\varphi(nT_s)}$ to obtain the signal $\bar y_{\text{r}}(nT_s)$. It then reinserts the delay drift by evaluating that signal at shifted instants,
+  `phi_hat` is on the clock of the transmitter. What is sent at $nT_s$ arrives at $nT_s + \Delta\tau(nT_s)$. The estimation reads the recording at these instants and removes the phase, so it resamples the passband recording by the factor $1 - \hat\varphi'(t)/(2\pi f_c)$, which changes with time.
 
-  $$\bar v_{\text{r}}(nT_s) = \mathcal{I}\left[\bar y_{\text{r}}\left(nT_s + \frac{\hat\varphi(nT_s)}{2\pi f_c}\right)\right]$$
+  `replay` does the inverse. It first reinserts the phase, multiplying the drift-free signal by $e^{j\hat\varphi(nT_s)}$ to obtain the signal $\bar y_{\text{r}}(nT_s)$. It then puts each sample at the instant it arrives,
 
-  where $\mathcal{I}[\cdot]$ denotes interpolation, implemented here as spline interpolation.
+  $$\bar v_{\text{r}}\left(nT_s - \frac{\hat\varphi(nT_s)}{2\pi f_c}\right) = \bar y_{\text{r}}(nT_s)$$
 
-  The delay represented by `phi_hat` accumulates over the recording and can reach hundreds of samples. For a replay starting at sample $n_0$, `replay` restores the phase relative to that starting point: $\hat\varphi(nT_s) - \hat\varphi(n_0T_s)$. This aligns the start of the output with the input. The output is padded to accommodate the largest delay drift reached during replay.
+  and reads $\bar v_{\text{r}}$ on the uniform grid by spline interpolation. A ramp $\hat\varphi(t) = 2\pi f_c\,(1 - f)\,t$ therefore gives the same output as `f_resamp` $= f$.
+
+  `unpack` gives the response on the same clock, that of the receiver. For the time $t$ of a snapshot, it finds the instant $s$ of the file that arrives then,
+
+  $$s - \frac{\hat\varphi(s)}{2\pi f_c} = t$$
+
+  by interpolation with the two axes exchanged, and takes `h_hat` and `phi_hat` at $s$. The snapshot is $\hat{\underline{h}}(\tau + s - t,\, s)\, e^{j\hat\varphi(s)}$. Its taps are moved by the drift $s - t = \hat\varphi(s)/(2\pi f_c)$ and rotated by the phase. A ramp of `phi_hat` therefore unpacks as `f_resamp` does. Before the first instant of the file arrives and after the last one, `phi_hat` and `h_hat` keep their values there.
+
+  The delay represented by `phi_hat` accumulates over the recording and can reach hundreds of samples. `replay` reinserts it as it is. A replay that starts at sample $n_0$ therefore gives the same output as a replay from the first sample with the input preceded by zeros up to $n_0$. The output is a window on that result, so that the drift cuts off neither end of the signal. The window starts where the receiver that leads arrives, among all the receivers in the file, a whole number of samples of `fs_delay` before or after $n_0$. Its first sample falls on the sampling grid of the input, and it is padded by the largest delay the drift reaches within it. All receivers are moved by the same number of samples, so the delays and phases between receivers are those of the recording.
 
 ### `theta_hat` (phase tracking only)
 
@@ -103,6 +111,8 @@ The phase field (`theta_hat` or `phi_hat`) must cover the same duration as `h_ha
 size(theta_hat, 2) / params.fs_delay == size(h_hat, 3) / params.fs_time
 ```
 
+The last impulse-response snapshot is held through the end of its time interval. The whole convolution must fit within the recording, also when the start is chosen at random.
+
 ## Optional fields
 
 ### `f_resamp`
@@ -113,7 +123,7 @@ size(theta_hat, 2) / params.fs_delay == size(h_hat, 3) / params.fs_time
 
 A scalar applies to every receiver. A vector supplies one factor per receiver, ordered as in `h_hat`. The `array_index` argument selects the corresponding factors, just as it selects receivers in `phi_hat`.
 
-After the time-varying convolution, `replay` resamples each output column using its factor, then zero-pads the shorter columns to match the longest. For reconstruction, `unpack` converts the factor into a linear phase ramp $(1/f_{\text{resamp}} - 1)\,2\pi f_c t$. It restores this ramp as phase rotation and delay drift using the same procedure as for `phi_hat`.
+What the file holds at the instant $s$, counted from the start of the recording, arrives at $f_{\text{resamp}}\, s$, or at $f_{\text{resamp}}\,(s - \hat\varphi(s)/(2\pi f_c))$ with `phi_hat`. The factor is therefore the phase ramp $2\pi f_c\,(1 - f_{\text{resamp}})\,s$ added to `phi_hat`, and it scales the drift that `phi_hat` carries. `replay` reinserts this ramp in the same step as `phi_hat`, with the same window on the output. It uses the factor exactly, not as a ratio of integers, and all output columns have the same length. With `theta_hat` and no `phi_hat`, the ramp is the whole delay drift, and `theta_hat` changes only the phase. For reconstruction, `unpack` reinserts the same ramp, $(1/f_{\text{resamp}} - 1)\,2\pi f_c t$ on the clock of the receiver, as phase rotation and delay drift. Its snapshot at $t$ takes `h_hat`, `phi_hat`, and `theta_hat` at that $s$.
 
 ### `meta`
 

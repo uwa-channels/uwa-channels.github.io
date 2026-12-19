@@ -95,7 +95,7 @@ r = transmit(channel, input; fs)
 
 ### Replay duration and starting point
 
-The input is a real passband signal sampled at `fs` and must be shorter than the channel recording. The output extends beyond the input by approximately the impulse-response duration. Channels with `phi_hat` also need room for the largest delay drift reached during replay.
+The input is a real passband signal sampled at `fs` and must be shorter than the channel recording. The output extends beyond the input by approximately the impulse-response duration. Channels with `phi_hat` or `f_resamp` also need room for the largest delay drift reached during replay.
 
 Each call to `replay` starts at a random point in the recording. To choose that point, pass `start` as the fifth argument. It specifies the starting sample at `params.fs_delay` and makes the replay repeatable. The output is not normalized: its power depends on the channel.
 
