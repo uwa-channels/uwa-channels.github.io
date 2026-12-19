@@ -43,7 +43,7 @@
   // The ray paths and the order of arrival stay as computed.
   const C_REF = 1500; // [m/s], sound speed on the channel axis
   const TIME_STRETCH = 8;
-  const MARGIN = 0.06; // top and bottom margin, fraction of height
+  const MARGIN = 0.06; // bottom margin and least top margin, fraction of height
   const FRAME_MS = 1000 / 30;
 
   const canvas = document.createElement('canvas');
@@ -62,23 +62,40 @@
     return ((1500 * 0.00737 * (1 - Math.exp(-eta))) * 2) / 1300;
   };
 
-  // One ray to range rmax, resampled on NPTS ranges: depth z, travel time
-  // tau, and whether it hit the surface or the bottom.
+  // One ray to range rmax, resampled on NPTS ranges: unfolded depth z,
+  // travel time tau, and whether it hit the surface or the bottom. The ray is
+  // traced in unfolded depth: the path is smooth there, so resampling it and
+  // interpolating between traces keeps the reflection points exact. The
+  // vertex shader folds it back (mirrored copies, clipped to the water).
+  // Midpoint steps end exactly on the surface or the bottom, where the sign
+  // of the sound-speed gradient flips; a step across it made the ray's shape
+  // jump as the source moved.
   function trace(zs, theta, rmax) {
     const c0 = cMunk(zs);
     const xi = Math.cos(theta) / c0; // ray parameter, constant in a layered ocean
-    let zeta = Math.sin(theta) / c0;
-    let r = 0, z = zs, tau = 0, hit = false;
+    let zeta = Math.sin(theta) / c0; // in unfolded depth
+    let r = 0, zu = zs, tau = 0, hit = false;
     const R = [0], Z = [zs], T = [0];
     while (r < rmax && R.length < 1500) {
-      const c = cMunk(z);
-      r += DS * c * xi;
-      z += DS * c * zeta;
-      zeta -= (DS * dcDz(z)) / (c * c);
-      tau += DS / c;
-      if (z < 0) { z = -z; zeta = -zeta; hit = true; }
-      else if (z > DEPTH) { z = 2 * DEPTH - z; zeta = -zeta; hit = true; }
-      R.push(r); Z.push(z); T.push(r / C_REF + TIME_STRETCH * (tau - r / C_REF));
+      // mirror cell the ray moves in: depth = sgn * (zu - base)
+      const cell = zeta > 0 ? Math.floor(zu / DEPTH) : Math.ceil(zu / DEPTH) - 1;
+      const even = ((cell % 2) + 2) % 2 === 0;
+      const base = even ? cell * DEPTH : (cell + 1) * DEPTH, sgn = even ? 1 : -1;
+      const edge = zeta > 0 ? (cell + 1) * DEPTH : cell * DEPTH;
+      const deriv = (zu_, zeta_) => {
+        const z = Math.min(Math.max(sgn * (zu_ - base), 0), DEPTH), c = cMunk(z);
+        return [c * xi, c * zeta_, (-sgn * dcDz(z)) / (c * c), 1 / c];
+      };
+      const a = deriv(zu, zeta);
+      let ds = DS, stop = false;
+      if (a[1] !== 0 && (edge - zu) / a[1] < ds) { ds = Math.max((edge - zu) / a[1], 1e-3); stop = true; }
+      const b = deriv(zu + 0.5 * ds * a[1], zeta + 0.5 * ds * a[2]);
+      r += ds * b[0];
+      zeta += ds * b[2];
+      zu = stop ? edge : zu + ds * b[1];
+      tau += ds * b[3];
+      if (zu < 0 || zu > DEPTH) hit = true;
+      R.push(r); Z.push(zu); T.push(r / C_REF + TIME_STRETCH * (tau - r / C_REF));
     }
     const z2 = new Float32Array(NPTS), t2 = new Float32Array(NPTS);
     let j = 0;
@@ -109,8 +126,10 @@
   // Vertex: posA(2) posB(2) side tauA tauB kindA kindB = 9 floats.
   const FLOATS = 9;
   function buildRays(a, b, w, h, hw, rmax) {
-    const m = MARGIN * h, sx = w / rmax, sy = (h - 2 * m) / DEPTH;
+    const [m, depthPx] = water();
+    const sx = w / rmax, sy = depthPx / DEPTH;
     const out = new Float32Array(NRAYS * (NPTS - 1) * 6 * FLOATS);
+    let zMax = DEPTH; // largest |unfolded depth|, sets the number of mirror images
     const xa = new Float32Array(NPTS * 2), xb = new Float32Array(NPTS * 2);
     const na = new Float32Array(NPTS * 2), nb = new Float32Array(NPTS * 2);
     const fill = (ray, xy, n) => {
@@ -131,6 +150,7 @@
       const ra = a[k], rb = b[k];
       fill(ra, xa, na);
       fill(rb, xb, nb);
+      for (let i = 0; i < NPTS; i++) zMax = Math.max(zMax, Math.abs(ra.z[i]), Math.abs(rb.z[i]));
       const ka = ra.hit ? 0 : 1, kb = rb.hit ? 0 : 1;
       const put = (i, s) => {
         out[o++] = xa[2 * i] + s * na[2 * i]; out[o++] = xa[2 * i + 1] + s * na[2 * i + 1];
@@ -142,6 +162,7 @@
         put(i, 1); put(i + 1, 1); put(i + 1, -1);
       }
     }
+    nImages = Math.ceil(zMax / (2 * DEPTH)) + 1;
     return out;
   }
 
@@ -185,9 +206,17 @@
     layout(location = 4) in vec2 kind2;
     uniform vec2 size;
     uniform float blend;
-    out float vSide, vTau, vKind;
+    uniform float top, depthPx;  // water column on screen [px]
+    uniform int images;          // mirror images on each side of the water
+    out float vSide, vTau, vKind, vY;
     void main() {
       vec2 p = mix(posA, posB, blend);
+      // Instance i draws the mirror image z = sign * zu + 2 k DEPTH of the
+      // unfolded ray; the fragment shader keeps the part inside the water.
+      float sgn = (gl_InstanceID % 2 == 0) ? 1.0 : -1.0;
+      float k = float(gl_InstanceID / 2 - images);
+      p.y = top + sgn * (p.y - top) + 2.0 * k * depthPx;
+      vY = p.y;
       vSide = side;
       vTau = mix(tau2.x, tau2.y, blend);
       vKind = mix(kind2.x, kind2.y, blend);
@@ -195,10 +224,11 @@
       gl_Position = vec4(ndc.x, -ndc.y, 0.0, 1.0);
     }`, `#version 300 es
     precision highp float;
-    in float vSide, vTau, vKind;
-    uniform float now, gap, tail, halfWidth, line;
+    in float vSide, vTau, vKind, vY;
+    uniform float now, gap, tail, halfWidth, line, top, depthPx;
     out vec4 color;
     void main() {
+      if (vY < top || vY > top + depthPx) discard;  // outside the water
       float d = abs(vSide) * halfWidth;  // distance from the ray [px]
       float core = clamp(line - d, 0.0, 1.0);
       vec3 c = mix(vec3(0.55, 0.62, 0.70) * 0.16, vec3(0.80, 0.75, 0.62) * 0.24, vKind) * core;
@@ -259,9 +289,17 @@
 
   const U = (p, names) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)]));
   const irU = U(irProg, ['ir', 'lut', 'start', 'span']);
-  const rayU = U(rayProg, ['size', 'blend', 'now', 'gap', 'tail', 'halfWidth', 'line']);
+  const rayU = U(rayProg, ['size', 'blend', 'now', 'gap', 'tail', 'halfWidth', 'line', 'top', 'depthPx', 'images']);
 
-  let width = 0, height = 0, dpr = 1, nVerts = 0, tracedAt = null;
+  let width = 0, height = 0, dpr = 1, nVerts = 0, nImages = 1, tracedAt = null;
+
+  // Water column on screen [px]: the surface sits just below the navbar,
+  // which overlaps the cover, so that surface reflections stay visible.
+  function water() {
+    const nav = document.querySelector('.td-navbar');
+    const top = Math.max(MARGIN * height, ((nav ? nav.offsetHeight : 0) + 12) * dpr);
+    return [top, height - MARGIN * height - top];
+  }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -310,8 +348,12 @@
     gl.uniform1f(rayU.tail, TAIL);
     gl.uniform1f(rayU.halfWidth, hw);
     gl.uniform1f(rayU.line, 1.2 * dpr);
+    const [top, depthPx] = water();
+    gl.uniform1f(rayU.top, top);
+    gl.uniform1f(rayU.depthPx, depthPx);
+    gl.uniform1i(rayU.images, nImages);
     gl.bindVertexArray(vao);
-    gl.drawArrays(gl.TRIANGLES, 0, nVerts);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, nVerts, 2 * (2 * nImages + 1));
     gl.bindVertexArray(null);
   }
 
